@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bank System</title>
+    <style>
+        body { font-family: Arial; background: #f4f4f4; padding: 30px; }
+        .container { max-width: 400px; margin: auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px #ccc; }
+        button { margin: 5px 0; padding: 10px; font-size: 16px; width: 100%; }
+        input { width: 100%; padding: 10px; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Bank System</h2>
+    <div><strong>Balance:</strong> $<span id="balance">...</span></div>
+    <input type="text" id="customer" placeholder="Customer Name">
+    <input type="number" id="amount" placeholder="Amount">
+    <button onclick="transaction('deposit')">Deposit</button>
+    <button onclick="transaction('withdraw')">Withdraw</button>
+    <button onclick="viewLog()">View Log</button>
+    <p id="message"></p>
+    <div id="log" style="max-height: 200px; overflow-y: auto;"></div>
+</div>
+
+<script>
+function updateBalance() {
+    fetch("/balance")
+        .then(res => res.json())
+        .then(data => document.getElementById("balance").textContent = data.balance);
+}
+
+function transaction(type) {
+    const amount = document.getElementById("amount").value;
+    const customer = document.getElementById("customer").value;
+    fetch("/" + type, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount: amount, customer: customer })
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("message").textContent = data.message || data.error;
+        updateBalance();
+    });
+}
+
+function viewLog() {
+    fetch("/log")
+        .then(res => res.text())
+        .then(data => {
+            document.getElementById("log").innerHTML = "<pre>" + data + "</pre>";
+        });
+}
+
+updateBalance();
+</script>
+</body>
+</html>
